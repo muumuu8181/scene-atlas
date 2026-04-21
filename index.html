@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Scene Atlas | FANZA Real Video Prototype</title>
+    <style>
+      :root {
+        --bg: #0d1117;
+        --panel: rgba(18, 26, 35, 0.82);
+        --panel-strong: rgba(23, 33, 46, 0.96);
+        --line: rgba(255, 255, 255, 0.08);
+        --text: #f3ede2;
+        --muted: #b9b1a5;
+        --accent: #ef6c4d;
+        --accent-soft: #f3a56f;
+        --lime: #c9d96f;
+        --cyan: #88d1d1;
+        --shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        color: var(--text);
+        font-family: "Aptos", "Segoe UI", "Helvetica Neue", sans-serif;
+        background:
+          radial-gradient(circle at top left, rgba(239, 108, 77, 0.28), transparent 30%),
+          radial-gradient(circle at right 20%, rgba(136, 209, 209, 0.18), transparent 24%),
+          linear-gradient(135deg, #0b1015 0%, #10151d 45%, #15110f 100%);
+        min-height: 100vh;
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background-image:
+          linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+        background-size: 48px 48px;
+        mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.7), transparent 85%);
+      }
+
+      a {
+        color: inherit;
+      }
+
+      .shell {
+        width: min(1200px, calc(100vw - 32px));
+        margin: 0 auto;
+        padding: 28px 0 72px;
+      }
+
+      .topbar,
+      .section-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+      }
+
+      .topbar {
+        margin-bottom: 28px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .brand-mark {
+        width: 48px;
+        height: 48px;
+        border-radius: 16px;
+        background: linear-gradient(145deg, rgba(239, 108, 77, 0.95), rgba(243, 165, 111, 0.85));
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 12px 24px rgba(239, 108, 77, 0.24);
+        position: relative;
+      }
+
+      .brand-mark::after {
+        content: "";
+        position: absolute;
+        inset: 8px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.45);
+      }
+
+      .brand-copy strong,
+      h1,
+      h2,
+      h3,
+      .panel-title,
+      .section-kicker,
+      .metric strong {
+        font-family: "Yu Mincho", "Hiragino Mincho ProN", Georgia, serif;
+        letter-spacing: 0.02em;
+      }
+
+      .brand-copy strong {
+        display: block;
+        font-size: 1.05rem;
+      }
+
+      .brand-copy span,
+      .section-head p,
+      .hero-copy p,
+      .panel-subtitle,
+      .feed-summary,
+      .work-body p,
+      .list-card p,
+      .campaign-card p,
+      .footer-note {
+        color: var(--muted);
+      }
+
+      .brand-copy span {
+        display: block;
+        font-size: 0.9rem;
+      }
+
+      .topbar nav {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .topbar nav a,
+      .feed-tab,
+      .chip {
+        padding: 10px 14px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        text-decoration: none;
+        color: var(--muted);
+        background: rgba(255, 255, 255, 0.03);
+        transition: transform 180ms ease, border-color 180ms ease, color 180ms ease;
+      }
+
+      .topbar nav a:hover,
+      .feed-tab:hover,
+      .chip:hover {
+        color: var(--text);
+        border-color: rgba(255, 255, 255, 0.22);
+        transform: translateY(-1px);
+      }
+
+      .hero,
+      .split {
+        display: grid;
+        grid-template-columns: 1.35fr 0.95fr;
+        gap: 24px;
+      }
+
+      .hero {
+        margin-bottom: 24px;
+      }
+
+      .panel,
+      .metric,
+      .work-card,
+      .list-card,
+      .campaign-card,
+      .site-shell,
+      .detail-box,
+      .blueprint-row {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 28px;
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(18px);
+      }
+
+      .hero-copy,
+      .hero-side,
+      .section {
+        padding: 28px;
+      }
+
+      .hero-side {
+        background:
+          linear-gradient(160deg, rgba(243, 165, 111, 0.12), rgba(136, 209, 209, 0.04)),
+          var(--panel-strong);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 18px;
+        color: var(--lime);
+        text-transform: uppercase;
+        letter-spacing: 0.18em;
+        font-size: 0.74rem;
+      }
+
+      .eyebrow::before {
+        content: "";
+        width: 28px;
+        height: 1px;
+        background: currentColor;
+      }
+
+      h1 {
+        margin: 0 0 16px;
+        max-width: 10ch;
+        font-size: clamp(2rem, 4.2vw, 3.8rem);
+        line-height: 1.08;
+        word-break: keep-all;
+        line-break: strict;
+        text-wrap: balance;
+      }
+
+      h2 {
+        margin: 0;
+        font-size: clamp(1.5rem, 3vw, 2.4rem);
+      }
+
+      .hero-copy p,
+      .section-head p,
+      .panel-subtitle,
+      .feed-summary,
+      .work-body p,
+      .list-card p,
+      .campaign-card p,
+      .detail-info p,
+      .footer-note {
+        line-height: 1.75;
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin: 26px 0 22px;
+      }
+
+      .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 14px 18px;
+        border-radius: 999px;
+        text-decoration: none;
+        font-weight: 600;
+        border: 1px solid transparent;
+      }
+
+      .button.primary {
+        background: linear-gradient(135deg, var(--accent), var(--accent-soft));
+        color: #1b130f;
+      }
+
+      .button.secondary {
+        border-color: var(--line);
+        color: var(--text);
+        background: rgba(255, 255, 255, 0.04);
+      }
+
+      .legal-note {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .legal-note span,
+      .meta span,
+      .tag,
+      .poster-badge {
+        font-size: 0.82rem;
+        padding: 7px 10px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.05);
+      }
+
+      .flow {
+        display: grid;
+        gap: 12px;
+      }
+
+      .flow-step {
+        display: grid;
+        grid-template-columns: 44px 1fr;
+        gap: 14px;
+        padding: 16px;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+      }
+
+      .flow-step strong,
+      .list-card strong,
+      .campaign-card strong,
+      .mini-panel strong {
+        display: block;
+        margin-bottom: 8px;
+      }
+
+      .flow-step p,
+      .mini-item small,
+      .blueprint-row span,
+      .blueprint-row p {
+        margin: 0;
+        color: var(--muted);
+      }
+
+      .flow-index {
+        width: 44px;
+        height: 44px;
+        display: grid;
+        place-items: center;
+        border-radius: 14px;
+        background: linear-gradient(135deg, rgba(239, 108, 77, 0.26), rgba(136, 209, 209, 0.18));
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        font-weight: 700;
+      }
+
+      .metrics,
+      .cards,
+      .campaign-grid {
+        display: grid;
+        gap: 16px;
+      }
+
+      .metrics {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        margin-bottom: 24px;
+      }
+
+      .metric {
+        padding: 24px;
+      }
+
+      .metric strong {
+        display: block;
+        font-size: 2rem;
+        margin-bottom: 8px;
+      }
+
+      .metric span {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+      }
+
+      .metric small {
+        color: var(--muted);
+        line-height: 1.6;
+      }
+
+      .section {
+        margin-bottom: 24px;
+      }
+
+      .section-head {
+        align-items: end;
+        margin-bottom: 22px;
+      }
+
+      .section-kicker {
+        display: block;
+        color: var(--accent-soft);
+        margin-bottom: 8px;
+        font-size: 0.88rem;
+      }
+
+      .feed-tabs {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+      }
+
+      .feed-tab {
+        cursor: pointer;
+      }
+
+      .feed-tab.active {
+        color: #1f130d;
+        background: linear-gradient(135deg, var(--accent-soft), #f6cb8d);
+        border-color: transparent;
+      }
+
+      .cards {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .work-card {
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .poster,
+      .detail-cover {
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        background:
+          linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent),
+          linear-gradient(135deg, rgba(239, 108, 77, 0.18), rgba(136, 209, 209, 0.2), rgba(201, 217, 111, 0.15));
+      }
+
+      .poster {
+        aspect-ratio: 4 / 5;
+      }
+
+      .poster span,
+      .detail-cover span {
+        font-size: 0.78rem;
+        color: rgba(255, 255, 255, 0.74);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .work-body {
+        padding: 18px;
+      }
+
+      .work-body h3,
+      .detail-box h3 {
+        margin: 0 0 10px;
+        font-size: 1.08rem;
+      }
+
+      .meta,
+      .tag-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .split {
+        gap: 18px;
+        margin-bottom: 24px;
+      }
+
+      .list-stack,
+      .blueprint-table,
+      .detail-bullets {
+        display: grid;
+        gap: 12px;
+      }
+
+      .sample-stack {
+        display: grid;
+        gap: 14px;
+      }
+
+      .list-card,
+      .campaign-card,
+      .detail-box {
+        padding: 20px;
+      }
+
+      .campaign-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .site-shell {
+        padding: 18px;
+      }
+
+      .site-shell-bar,
+      .site-dots {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .site-shell-bar {
+        gap: 14px;
+        margin-bottom: 16px;
+      }
+
+      .site-dots span {
+        width: 10px;
+        height: 10px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.25);
+      }
+
+      .site-search {
+        flex: 1;
+        padding: 11px 14px;
+        border-radius: 999px;
+        background: rgba(0, 0, 0, 0.22);
+        color: var(--muted);
+      }
+
+      .site-grid,
+      .detail-grid {
+        display: grid;
+        grid-template-columns: 1.2fr 0.8fr;
+        gap: 14px;
+      }
+
+      .mini-panel {
+        border-radius: 20px;
+        padding: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        background: rgba(255, 255, 255, 0.03);
+      }
+
+      .mini-list {
+        display: grid;
+        gap: 10px;
+      }
+
+      .mini-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 10px 12px;
+        border-radius: 14px;
+        background: rgba(0, 0, 0, 0.16);
+      }
+
+      .detail-grid {
+        grid-template-columns: 0.9fr 1.1fr;
+      }
+
+      .detail-cover {
+        min-height: 320px;
+        border-radius: 24px;
+      }
+
+      .sample-video {
+        min-height: 230px;
+        border-radius: 24px;
+        padding: 18px;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        background:
+          linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent),
+          linear-gradient(135deg, rgba(239, 108, 77, 0.2), rgba(136, 209, 209, 0.16), rgba(0, 0, 0, 0.22));
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      .sample-video-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: center;
+      }
+
+      .sample-video-head span,
+      .sample-still span {
+        font-size: 0.78rem;
+        color: rgba(255, 255, 255, 0.74);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .play-orb {
+        width: 64px;
+        height: 64px;
+        border-radius: 999px;
+        display: grid;
+        place-items: center;
+        background: rgba(11, 16, 21, 0.46);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        font-size: 1.3rem;
+      }
+
+      .sample-video p,
+      .sample-note {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.7;
+      }
+
+      .sample-stills {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .sample-still {
+        min-height: 120px;
+        border-radius: 20px;
+        padding: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        background:
+          linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent),
+          linear-gradient(135deg, rgba(243, 165, 111, 0.14), rgba(136, 209, 209, 0.12), rgba(0, 0, 0, 0.18));
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      .detail-box h3 {
+        font-size: 1.35rem;
+      }
+
+      .detail-bullets div {
+        padding: 12px 14px;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.04);
+        color: var(--muted);
+      }
+
+      .blueprint-row {
+        display: grid;
+        grid-template-columns: 1.1fr 0.4fr 1fr 1.3fr;
+        gap: 12px;
+        align-items: center;
+        padding: 16px 18px;
+      }
+
+      .blueprint-row code {
+        color: var(--cyan);
+        font-family: Consolas, monospace;
+      }
+
+      .footer-note {
+        padding: 24px 6px 0;
+        font-size: 0.92rem;
+      }
+
+      .editorial-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+        margin-top: 20px;
+      }
+
+      .editorial-card {
+        padding: 24px;
+        border-radius: 24px;
+        border: 1px solid var(--line);
+        background:
+          linear-gradient(160deg, rgba(239, 108, 77, 0.12), rgba(136, 209, 209, 0.05)),
+          var(--panel);
+        box-shadow: var(--shadow);
+        text-decoration: none;
+        transition: transform 180ms ease, border-color 180ms ease;
+      }
+
+      .editorial-card:hover {
+        transform: translateY(-3px);
+        border-color: rgba(255, 255, 255, 0.2);
+      }
+
+      .editorial-card span {
+        display: inline-block;
+        margin-bottom: 10px;
+        color: var(--accent-soft);
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        font-size: 0.76rem;
+      }
+
+      .editorial-card h3 {
+        margin: 0 0 10px;
+        font-size: 1.15rem;
+      }
+
+      .editorial-card p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.75;
+      }
+
+      .reveal {
+        opacity: 0;
+        transform: translateY(20px);
+        animation: reveal 720ms ease forwards;
+      }
+
+      .delay-1 { animation-delay: 80ms; }
+      .delay-2 { animation-delay: 160ms; }
+      .delay-3 { animation-delay: 240ms; }
+      .delay-4 { animation-delay: 320ms; }
+
+      @keyframes reveal {
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @media (max-width: 1080px) {
+        .hero,
+        .split,
+        .detail-grid,
+        .site-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .editorial-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .metrics,
+        .cards,
+        .campaign-grid,
+        .sample-stills {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .blueprint-row {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 720px) {
+        .shell {
+          width: min(100vw - 20px, 1200px);
+          padding-top: 18px;
+        }
+
+        .topbar,
+        .section-head {
+          flex-direction: column;
+          align-items: start;
+        }
+
+        .hero-copy,
+        .hero-side,
+        .section {
+          padding: 22px;
+        }
+
+        .metrics,
+        .cards,
+        .campaign-grid,
+        .sample-stills {
+          grid-template-columns: 1fr;
+        }
+
+        h1 {
+          font-size: 2.25rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar reveal">
+        <div class="brand">
+          <div class="brand-mark"></div>
+          <div class="brand-copy">
+            <strong id="brand-name"></strong>
+            <span id="brand-label"></span>
+          </div>
+        </div>
+        <nav>
+          <a href="#articles">記事</a>
+          <a href="#explore">入口</a>
+          <a href="#preview">画面</a>
+          <a href="#detail">詳細</a>
+          <a href="#blueprint">量産設計</a>
+        </nav>
+      </header>
+
+      <section class="hero">
+        <div class="panel hero-copy reveal delay-1">
+          <div class="eyebrow">Prototype Build</div>
+          <h1>実写アフィリエイトを一覧型で成立させる。</h1>
+          <p id="brand-statement"></p>
+          <p>
+            今回のモックは、トップページ1枚で勝つ構成ではなく、
+            <strong>出演者・メーカー・タグ・セール・ランキング</strong>
+            を入口に大量の着地ページを作り、作品詳細に落としてアフィリエイト導線へ送る設計です。
+          </p>
+          <div class="hero-actions">
+            <a class="button primary" href="#preview">画面を見る</a>
+            <a class="button secondary" href="#blueprint">量産ページを見る</a>
+          </div>
+          <div class="legal-note">
+            <span>18+ / 合法な成人向け配信を前提</span>
+            <span>出演者・作品・メーカー名は架空</span>
+            <span>作品単位の一覧導線を持つカタログ型を想定</span>
+          </div>
+        </div>
+
+        <aside class="panel hero-side reveal delay-2">
+          <div>
+            <h2 class="panel-title">今回の仮説</h2>
+            <p class="panel-subtitle">
+              強いのは「作品1本の紹介」ではなく、比較しやすい一覧面です。
+              検索意図に合わせた入口を増やし、詳細ページで最後に押し切る構成に寄せます。
+            </p>
+          </div>
+          <div class="flow">
+            <div class="flow-step">
+              <div class="flow-index">01</div>
+              <div><strong>入口ページを増やす</strong><p>出演者、メーカー、シリーズ、ランキング、セールで薄く広く受ける。</p></div>
+            </div>
+            <div class="flow-step">
+              <div class="flow-index">02</div>
+              <div><strong>比較を1画面で終わらせる</strong><p>価格、雰囲気、代表作、関連記事を並べて迷いを減らす。</p></div>
+            </div>
+            <div class="flow-step">
+              <div class="flow-index">03</div>
+              <div><strong>詳細で送客する</strong><p>発売日、メーカー、サンプル導線、関連記事、CTAを固定配置する。</p></div>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <section class="panel section reveal delay-2" id="articles">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">Editorial</span>
+            <h2>サイトの使い方と掲載方針</h2>
+          </div>
+          <p>
+            Scene Atlas がどの切り口で作品を整理するのか、どのような基準でページを更新するのかを
+            先に読めるようにしたガイドです。作品紹介とは別に固定記事を置き、運用方針が分かる状態を作ります。
+          </p>
+        </div>
+        <div class="editorial-grid">
+          <a class="editorial-card" href="./articles/finding-by-performer.html">
+            <span>Guide 01</span>
+            <h3>出演者から作品を探すときの見方</h3>
+            <p>
+              出演者ページをどう使うか、出演者軸の一覧で何を比較すると探しやすいか、
+              Scene Atlas の基本導線をまとめた記事です。
+            </p>
+          </a>
+          <a class="editorial-card" href="./articles/finding-by-maker-and-series.html">
+            <span>Guide 02</span>
+            <h3>メーカー・シリーズから探すときの考え方</h3>
+            <p>
+              メーカー単位とシリーズ単位の違い、更新の見方、一覧ページを読む順番を説明するガイドです。
+            </p>
+          </a>
+          <a class="editorial-card" href="./articles/site-policy.html">
+            <span>Policy</span>
+            <h3>掲載方針と更新ルール</h3>
+            <p>
+              FANZA動画のみを対象にする理由、画像とリンクの扱い、手動確認が必要な項目など、
+              サイトの運用方針を明示しています。
+            </p>
+          </a>
+        </div>
+      </section>
+
+      <section class="metrics reveal delay-2" id="metrics"></section>
+
+      <section class="panel section reveal delay-3" id="explore">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">Entry Design</span>
+            <h2>どこから入ってきても、作品詳細に落ちる</h2>
+          </div>
+          <p>DLsiteのジャンル拡張と同じ発想を、実写動画では <strong>出演者 / メーカー / シリーズ / ランキング / セール</strong> に置き換えます。</p>
+        </div>
+        <div class="feed-tabs" id="feed-tabs"></div>
+        <div class="feed-summary" id="feed-summary"></div>
+        <div class="cards" id="work-cards"></div>
+      </section>
+
+      <section class="split" id="preview">
+        <div class="panel section reveal delay-3">
+          <div class="section-head">
+            <div>
+              <span class="section-kicker">Site Preview</span>
+              <h2>トップページの見え方</h2>
+            </div>
+            <p>ファーストビューの下に、指名検索・価格訴求・メーカー比較の入口を並べる想定です。</p>
+          </div>
+          <div class="site-shell">
+            <div class="site-shell-bar">
+              <div class="site-dots"><span></span><span></span><span></span></div>
+              <div class="site-search">出演者、メーカー、タグ、シリーズで検索</div>
+            </div>
+            <div class="site-grid">
+              <div class="mini-panel">
+                <strong>今日の強い入口</strong>
+                <div class="mini-list" id="mini-works"></div>
+              </div>
+              <div class="mini-panel">
+                <strong>セール / 比較記事</strong>
+                <div class="mini-list" id="mini-campaigns"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel section reveal delay-4">
+          <div class="section-head">
+            <div>
+              <span class="section-kicker">Pointer</span>
+              <h2>横に置く補助面</h2>
+            </div>
+            <p>作品単体で迷わせず、比較・深掘り・価格訴求を右側に置く構成を前提にしています。</p>
+          </div>
+          <div class="list-stack" id="performer-list"></div>
+        </div>
+      </section>
+
+      <section class="panel section reveal delay-4">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">Campaign Blocks</span>
+            <h2>記事と特集の置き方</h2>
+          </div>
+          <p>比較記事はSEO用の説明文としても効きます。セールや出演者別の入門記事を常設面にします。</p>
+        </div>
+        <div class="campaign-grid" id="campaign-grid"></div>
+      </section>
+
+      <section class="panel section reveal delay-4" id="detail">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">Detail Page</span>
+            <h2>最後に押し切る作品詳細</h2>
+          </div>
+          <p>詳細ページでは、作品情報だけでなく「次に見る候補」と「関連記事」まで一緒に置きます。</p>
+        </div>
+        <div class="detail-grid">
+          <div class="sample-stack">
+            <div class="detail-cover" id="detail-cover"></div>
+            <div class="sample-video" id="sample-video"></div>
+            <div class="sample-stills" id="sample-stills"></div>
+          </div>
+          <div class="detail-box">
+            <h3 id="detail-title"></h3>
+            <div class="meta" id="detail-meta"></div>
+            <div class="tag-row" id="detail-tags"></div>
+            <div class="detail-info">
+              <p>この面は「作品データの羅列」ではなく、購入判断に必要な要素を1画面で終わらせるためのページです。代表作、出演者ページ、メーカー別一覧、関連記事へ必ず戻れるようにします。</p>
+            </div>
+            <div class="detail-bullets" id="detail-bullets"></div>
+            <p class="sample-note" id="sample-note"></p>
+            <div class="hero-actions">
+              <a class="button primary" href="#blueprint">量産テンプレートを見る</a>
+              <a class="button secondary" href="#explore">一覧に戻る</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel section reveal delay-4" id="blueprint">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">Blueprint</span>
+            <h2>量産ページの元になる軸</h2>
+          </div>
+          <p>ここがDLsiteの `genre source expansion` に対応する部分です。実写ではジャンル単体より、出演者・メーカー・シリーズ・セールの複合面が効きます。</p>
+        </div>
+        <div class="blueprint-table" id="blueprint-table"></div>
+      </section>
+
+      <div class="footer-note reveal delay-4">
+        このモックは実装優先のラフ版です。次にやるなら、DMM Webサービスで取れる範囲のデータ仕様に合わせて
+        <strong>一覧テンプレート + 詳細テンプレート + URL設計</strong> を固定し、そこから静的生成か定期更新に落とし込むのが自然です。
+      </div>
+    </div>
+
+    <script src="./data.js"></script>
+    <script>
+      async function loadOptionalScript(src) {
+        return new Promise((resolve) => {
+          const script = document.createElement("script");
+          script.src = src;
+          script.onload = () => resolve(true);
+          script.onerror = () => resolve(false);
+          document.head.appendChild(script);
+        });
+      }
+
+      async function initPrototype() {
+        await loadOptionalScript("./real-data.local.js");
+
+        const data = window.realPrototypeData || window.prototypeData;
+
+        if (!data) {
+          throw new Error("Prototype data is missing.");
+        }
+
+        const state = { feedId: data.feeds[0].id };
+        const $ = (id) => document.getElementById(id);
+
+        $("brand-name").textContent = data.brand.name;
+        $("brand-label").textContent = data.brand.label;
+        $("brand-statement").textContent = data.brand.statement;
+
+        $("metrics").innerHTML = data.metrics.map((item) => `
+          <article class="metric">
+            <strong>${item.value}</strong>
+            <span>${item.label}</span>
+            <small>${item.note}</small>
+          </article>
+        `).join("");
+
+        function renderTabs() {
+          $("feed-tabs").innerHTML = data.feeds.map((feed) => `
+            <button class="feed-tab ${state.feedId === feed.id ? "active" : ""}" data-feed-id="${feed.id}">${feed.label}</button>
+          `).join("");
+
+          document.querySelectorAll(".feed-tab").forEach((button) => {
+            button.addEventListener("click", () => {
+              state.feedId = button.dataset.feedId;
+              renderTabs();
+              renderWorks();
+            });
+          });
+        }
+
+        function renderWorks() {
+          const feed = data.feeds.find((item) => item.id === state.feedId);
+          const items = data.works.filter((item) => item.feed === state.feedId);
+          $("feed-summary").textContent = feed.description;
+          $("work-cards").innerHTML = items.map((item) => `
+            <article class="work-card">
+              <div class="poster">
+                <div class="poster-badge">${item.badge}</div>
+                <div><span>${item.maker}</span><h3>${item.title}</h3></div>
+              </div>
+              <div class="work-body">
+                <div class="meta"><span>${item.performer}</span><span>${item.price}</span><span>${item.runtime}</span></div>
+                <div class="meta">${item.tags.map((tag) => `<span class="tag">${tag}</span>`).join("")}</div>
+                <p>${item.summary}</p>
+              </div>
+            </article>
+          `).join("");
+        }
+
+        $("performer-list").innerHTML = data.performers.map((item) => `
+          <article class="list-card">
+            <strong>${item.name}</strong>
+            <p>${item.lead}</p>
+            <small>${item.role} / ${item.stats}</small>
+          </article>
+        `).join("");
+
+        $("campaign-grid").innerHTML = data.campaigns.map((item) => `
+          <article class="campaign-card">
+            <strong>${item.title}</strong>
+            <p>${item.body}</p>
+          </article>
+        `).join("");
+
+        $("mini-works").innerHTML = data.works.slice(0, 4).map((item) => `
+          <div class="mini-item">
+            <div><strong>${item.title}</strong><small>${item.performer} / ${item.maker}</small></div>
+            <span>${item.badge}</span>
+          </div>
+        `).join("");
+
+        $("mini-campaigns").innerHTML = data.campaigns.map((item) => `
+          <div class="mini-item">
+            <div><strong>${item.title}</strong><small>${item.body}</small></div>
+          </div>
+        `).join("");
+
+        $("blueprint-table").innerHTML = data.blueprint.map((item) => `
+          <article class="blueprint-row">
+            <div><strong>${item.axis}</strong><span>${item.purpose}</span></div>
+            <div><strong>${item.count}</strong><span>pages</span></div>
+            <div><code>${item.template}</code></div>
+            <p>${item.purpose}</p>
+          </article>
+        `).join("");
+
+        $("detail-title").textContent = data.detail.title;
+        $("detail-meta").innerHTML = [
+          data.detail.performer,
+          data.detail.maker,
+          data.detail.series,
+          data.detail.releaseDate,
+          data.detail.price,
+          data.detail.runtime,
+        ].map((item) => `<span>${item}</span>`).join("");
+        $("detail-tags").innerHTML = data.detail.tags.map((tag) => `<span class="tag">${tag}</span>`).join("");
+        $("detail-bullets").innerHTML = data.detail.bullets.map((item) => `<div>${item}</div>`).join("");
+        $("sample-note").textContent = data.detail.sampleVideo.note;
+        $("detail-cover").innerHTML = `
+          <span>Featured Detail</span>
+          <div>
+            <strong>${data.detail.performer}</strong>
+            <div class="meta"><span>${data.detail.maker}</span><span>${data.detail.price}</span></div>
+          </div>
+        `;
+        $("sample-video").innerHTML = `
+          <div class="sample-video-head">
+            <span>${data.detail.sampleVideo.label}</span>
+            <div class="play-orb">▶</div>
+          </div>
+          <div>
+            <strong>${data.detail.title}</strong>
+            <p>${data.detail.sampleVideo.caption}</p>
+          </div>
+        `;
+        $("sample-stills").innerHTML = data.detail.sampleStills.map((item) => `
+          <div class="sample-still">
+            <span>${item.title}</span>
+            <div><strong>${item.tone}</strong></div>
+          </div>
+        `).join("");
+
+        renderTabs();
+        renderWorks();
+      }
+
+      initPrototype();
+    </script>
+  </body>
+</html>

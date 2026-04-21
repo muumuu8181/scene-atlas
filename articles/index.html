@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>記事一覧 | Scene Atlas</title>
+    <meta
+      name="description"
+      content="Scene Atlas の使い方、掲載方針、更新ルールをまとめた記事一覧です。出演者・メーカー・シリーズ軸の見方と、サイト運用の考え方を公開しています。"
+    />
+    <style>
+      :root {
+        --bg: #0d1117;
+        --panel: rgba(18, 26, 35, 0.82);
+        --line: rgba(255, 255, 255, 0.08);
+        --text: #f3ede2;
+        --muted: #b9b1a5;
+        --accent: #ef6c4d;
+        --accent-soft: #f3a56f;
+        --lime: #c9d96f;
+        --shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        color: var(--text);
+        font-family: "Aptos", "Segoe UI", "Helvetica Neue", sans-serif;
+        background:
+          radial-gradient(circle at top left, rgba(239, 108, 77, 0.28), transparent 30%),
+          radial-gradient(circle at right 20%, rgba(136, 209, 209, 0.18), transparent 24%),
+          linear-gradient(135deg, #0b1015 0%, #10151d 45%, #15110f 100%);
+        min-height: 100vh;
+      }
+
+      a { color: inherit; text-decoration: none; }
+
+      .shell {
+        width: min(1100px, calc(100vw - 32px));
+        margin: 0 auto;
+        padding: 28px 0 72px;
+      }
+
+      .topbar,
+      .section-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+      }
+
+      .topbar { margin-bottom: 28px; }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .brand-mark {
+        width: 46px;
+        height: 46px;
+        border-radius: 16px;
+        background: linear-gradient(145deg, rgba(239, 108, 77, 0.95), rgba(243, 165, 111, 0.85));
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 12px 24px rgba(239, 108, 77, 0.24);
+      }
+
+      .brand-copy strong,
+      h1,
+      h2,
+      h3 {
+        font-family: "Yu Mincho", "Hiragino Mincho ProN", Georgia, serif;
+        letter-spacing: 0.02em;
+      }
+
+      .brand-copy strong {
+        display: block;
+        font-size: 1.05rem;
+      }
+
+      .brand-copy span,
+      .section-head p,
+      .lead,
+      .card p,
+      .checklist ul,
+      footer {
+        color: var(--muted);
+      }
+
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      nav a {
+        padding: 10px 14px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.03);
+      }
+
+      nav a:hover {
+        border-color: rgba(255, 255, 255, 0.2);
+        color: var(--text);
+      }
+
+      .hero,
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 28px;
+        box-shadow: var(--shadow);
+      }
+
+      .hero {
+        padding: 30px;
+        margin-bottom: 24px;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 16px;
+        color: var(--lime);
+        text-transform: uppercase;
+        letter-spacing: 0.18em;
+        font-size: 0.74rem;
+      }
+
+      .eyebrow::before {
+        content: "";
+        width: 28px;
+        height: 1px;
+        background: currentColor;
+      }
+
+      h1 {
+        margin: 0 0 12px;
+        font-size: clamp(2rem, 4vw, 3.1rem);
+        line-height: 1.1;
+      }
+
+      h2 {
+        margin: 0;
+        font-size: 1.4rem;
+      }
+
+      .lead {
+        max-width: 760px;
+        line-height: 1.8;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .card {
+        padding: 24px;
+        transition: transform 180ms ease, border-color 180ms ease;
+      }
+
+      .card:hover {
+        transform: translateY(-3px);
+        border-color: rgba(255, 255, 255, 0.2);
+      }
+
+      .card span {
+        display: inline-block;
+        margin-bottom: 10px;
+        color: var(--accent-soft);
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        font-size: 0.76rem;
+      }
+
+      .card h3 {
+        margin: 0 0 10px;
+        font-size: 1.15rem;
+      }
+
+      .card p {
+        margin: 0;
+        line-height: 1.75;
+      }
+
+      .checklist {
+        margin-top: 24px;
+        padding: 24px;
+        border-radius: 24px;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.03);
+      }
+
+      .checklist h2 {
+        margin: 0 0 10px;
+        font-size: 1.2rem;
+      }
+
+      .checklist ul {
+        margin: 0;
+        padding-left: 1.2rem;
+        line-height: 1.85;
+      }
+
+      footer {
+        margin-top: 36px;
+        padding-top: 20px;
+        border-top: 1px solid var(--line);
+        line-height: 1.75;
+        font-size: 0.92rem;
+      }
+
+      @media (max-width: 960px) {
+        .grid { grid-template-columns: 1fr; }
+      }
+
+      @media (max-width: 720px) {
+        .topbar,
+        .section-head {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark"></div>
+          <div class="brand-copy">
+            <strong>Scene Atlas</strong>
+            <span>FANZA Real Video Catalog</span>
+          </div>
+        </div>
+        <nav>
+          <a href="../index.html">ホーム</a>
+          <a href="./index.html">記事一覧</a>
+          <a href="./site-policy.html">掲載方針</a>
+        </nav>
+      </header>
+
+      <section class="hero">
+        <div class="eyebrow">Editorial</div>
+        <h1>Scene Atlas の使い方と運用方針</h1>
+        <p class="lead">
+          このページでは、Scene Atlas がどのような切り口で作品を整理するサイトなのかを先に読めるようにしています。
+          出演者、メーカー、シリーズ、セール、ランキングといった入口の違いを整理しながら、
+          どのような基準でページを追加し、どこを手動確認するのかまで公開します。
+        </p>
+      </section>
+
+      <section>
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">Articles</div>
+            <h2>公開中の記事</h2>
+          </div>
+          <p>まずはサイトの方向性が伝わる固定記事を優先して公開し、一覧ページより先に読み物として整えています。</p>
+        </div>
+
+        <div class="grid">
+          <a class="card" href="./finding-by-performer.html">
+            <span>Guide 01</span>
+            <h3>出演者から作品を探すときの見方</h3>
+            <p>
+              出演者ページの使い方、出演者軸でまとまった一覧をどう読むか、
+              初めて訪れた人が迷わず回遊できるように整理したガイドです。
+            </p>
+          </a>
+          <a class="card" href="./finding-by-maker-and-series.html">
+            <span>Guide 02</span>
+            <h3>メーカー・シリーズから探すときの考え方</h3>
+            <p>
+              メーカーとシリーズの違い、一覧ページの見どころ、
+              継続的に追いやすい導線の作り方をまとめています。
+            </p>
+          </a>
+          <a class="card" href="./site-policy.html">
+            <span>Policy</span>
+            <h3>掲載方針と更新ルール</h3>
+            <p>
+              Scene Atlas が対象にする範囲、画像とリンクの扱い、
+              手動確認の範囲などをまとめた運営方針ページです。
+            </p>
+          </a>
+        </div>
+      </section>
+
+      <section class="checklist">
+        <h2>このサイトで先に伝えたいこと</h2>
+        <ul>
+          <li>FANZA動画の作品ページを、出演者・メーカー・シリーズなどの軸から探しやすく整理すること。</li>
+          <li>作品の掲載可否、画像、最終リンクは自動投入だけで完結させず、公開前に手動確認すること。</li>
+          <li>サイト内の記事は、作品紹介だけでなく、使い方や掲載方針も含めて順次追加していくこと。</li>
+          <li>18歳未満の閲覧を想定しない領域で運用し、広告を掲載する場合は分かる形で表記すること。</li>
+        </ul>
+      </section>
+
+      <footer>
+        <p>本セクションはサイトの使い方と掲載方針を説明する読み物です。現時点では個別の広告リンクを含まない記事を優先しています。</p>
+        <p>Scene Atlas は FANZA 実写動画の整理を目的としたカタログ型サイトとして運用し、画像・リンク・掲載可否は公開前に確認します。</p>
+      </footer>
+    </div>
+  </body>
+</html>
